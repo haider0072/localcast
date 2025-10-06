@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { WebRTCClient } from './webrtc-client';
+import { QualityPreset } from '@localcast/shared';
 
 type StreamState = 'idle' | 'configuring' | 'streaming';
 
@@ -9,6 +10,7 @@ export default function App() {
   const [selectedSource, setSelectedSource] = useState<string>('');
   const [presenterName, setPresenterName] = useState('');
   const [pin, setPin] = useState('');
+  const [quality, setQuality] = useState<QualityPreset>('medium');
   const [streamInfo, setStreamInfo] = useState<any>(null);
   const [viewerCount, setViewerCount] = useState(0);
   const webrtcRef = useRef<WebRTCClient | null>(null);
@@ -84,7 +86,7 @@ export default function App() {
     }
 
     try {
-      // Initialize WebRTC client
+      // Initialize WebRTC client with quality preset
       webrtcRef.current = new WebRTCClient((viewerId, candidate) => {
         // Send ICE candidates to viewer via signaling
         window.electronAPI.sendSignaling({
@@ -93,7 +95,7 @@ export default function App() {
           viewerId,
           data: candidate
         });
-      });
+      }, quality);
 
       // Start screen capture
       await webrtcRef.current.startCapture(selectedSource);
@@ -102,8 +104,9 @@ export default function App() {
       const config = {
         sourceId: selectedSource,
         presenterName: presenterName || 'Anonymous',
-        resolution: '1080p',
-        fps: 30,
+        resolution: quality === 'ultra' || quality === 'ultra-pro' ? '4k' : quality === 'low' ? '720p' : '1080p',
+        fps: quality === 'high' || quality === 'ultra-pro' ? 60 : 30,
+        quality,
         pin: pin || undefined
       };
 
@@ -190,6 +193,24 @@ export default function App() {
               maxLength={4}
               className="input"
             />
+          </div>
+
+          <div className="form-section">
+            <label>Stream Quality</label>
+            <select
+              value={quality}
+              onChange={(e) => setQuality(e.target.value as QualityPreset)}
+              className="input"
+            >
+              <option value="low">Low - 720p @ 30fps (3-5 Mbps)</option>
+              <option value="medium">Medium - 1080p @ 30fps (5-10 Mbps)</option>
+              <option value="high">High - 1080p @ 60fps (10-20 Mbps)</option>
+              <option value="ultra">Ultra - 4K @ 30fps (20-40 Mbps)</option>
+              <option value="ultra-pro">Ultra Pro - 4K @ 60fps (40-60 Mbps)</option>
+            </select>
+            <p className="help-text" style={{ marginTop: '8px', fontSize: '12px', color: '#888' }}>
+              Higher quality requires more bandwidth and CPU
+            </p>
           </div>
 
           <div className="form-section">
