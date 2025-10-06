@@ -1,0 +1,28 @@
+{
+  "name": "localcast",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ultra-fast local network screen sharing with zero internet dependency",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "start": "./scripts/start-dev.sh",
+    "dev": "./scripts/start-dev.sh",
+    "dev:server": "npm run dev -w @localcast/server",
+    "dev:presenter": "npm run dev -w @localcast/presenter",
+    "dev:viewer": "npm run dev -w @localcast/viewer",
+    "build": "npm run build -w @localcast/shared && npm run build -w @localcast/server && npm run build -w @localcast/presenter && npm run build -w @localcast/viewer",
+    "build:all": "./scripts/build-all.sh",
+    "build:presenter": "npm run build -w @localcast/presenter",
+    "build:viewer": "npm run build -w @localcast/viewer",
+    "clean": "rm -rf packages/*/dist packages/*/build packages/presenter/release node_modules packages/*/node_modules"
+  },
+  "keywords": ["screen-sharing", "webrtc", "local-network", "presentation", "offline"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.3"
+  }
+}

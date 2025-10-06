@@ -1,0 +1,52 @@
+{
+  "name": "@localcast/presenter",
+  "version": "0.1.0",
+  "main": "dist/main/main.js",
+  "scripts": {
+    "build": "tsc && npm run build:renderer",
+    "build:renderer": "vite build",
+    "dev": "concurrently \"tsc --watch\" \"vite\"",
+    "start": "electron .",
+    "package": "electron-builder"
+  },
+  "dependencies": {
+    "@localcast/shared": "*",
+    "electron-squirrel-startup": "^1.0.0",
+    "nanoid": "^3.3.7",
+    "qrcode": "^1.5.3",
+    "ws": "^8.16.0"
+  },
+  "devDependencies": {
+    "@types/qrcode": "^1.5.5",
+    "@types/ws": "^8.5.10",
+    "@vitejs/plugin-react": "^4.2.1",
+    "concurrently": "^8.2.2",
+    "electron": "^28.1.0",
+    "electron-builder": "^24.9.1",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "typescript": "^5.3.3",
+    "vite": "^5.0.11"
+  },
+  "build": {
+    "appId": "com.localcast.presenter",
+    "productName": "LocalCast",
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": ["dmg", "zip"]
+    },
+    "win": {
+      "target": ["nsis", "portable"]
+    },
+    "linux": {
+      "target": ["AppImage", "deb"]
+    }
+  }
+}
